@@ -40,12 +40,12 @@ export function Envelope({ content }: { content: EnvelopeContent }) {
 
   const flapRotate = prefersReducedMotion ? (open ? -25 : 0) : open ? -180 : 0;
   const flapDuration = prefersReducedMotion ? 0.2 : 0.55;
-  const cardY = open ? "-55%" : "20%";
+  const cardY = open ? "-110px" : "130px";
   const cardDuration = prefersReducedMotion ? 0.2 : 0.6;
   const cardDelay = prefersReducedMotion ? 0.08 : 0.36;
 
   return (
-    <section className="relative overflow-hidden bg-parchment-deep px-4 py-12 sm:px-6 sm:py-16">
+    <section className="relative overflow-hidden bg-parchment-deep px-4 pb-12 pt-32 sm:px-6 sm:pb-16 sm:pt-40">
       <BackgroundFlourish />
 
       <div className="relative mx-auto flex w-full max-w-[280px] flex-col items-center sm:max-w-[300px]">
@@ -69,8 +69,7 @@ export function Envelope({ content }: { content: EnvelopeContent }) {
           >
             {/* ---- the card (slides out from inside the envelope) ---- */}
             <motion.div
-              className="absolute inset-x-[8%] top-[10%] z-20 origin-bottom rounded-sm border border-gilt-300/50 bg-parchment px-4 py-5 text-center shadow-card sm:px-5 sm:py-6"
-              style={{ height: "75%" }}
+              className="absolute inset-x-[8%] bottom-[30px] z-20 origin-bottom rounded-sm border border-gilt-300/50 bg-parchment px-4 py-5 text-center shadow-card sm:px-5 sm:py-6"
               initial={false}
               animate={{
                 y: cardY,

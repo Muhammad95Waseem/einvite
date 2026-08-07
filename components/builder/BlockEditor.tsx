@@ -102,6 +102,8 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
           <ImageUploadField
             label="Background Image"
             value={c.backgroundImage}
+            maxDimension={480}
+            quality={0.45}
             onChange={(v) => update({ backgroundImage: v })}
           />
         </>
@@ -135,7 +137,13 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
       const update = (patch: Partial<typeof c>) => onChangeContent(block.id, { ...c, ...patch });
       return (
         <>
-          <ImageUploadField label="Image" value={c.image} onChange={(v) => update({ image: v })} />
+          <ImageUploadField
+            label="Image"
+            value={c.image}
+            maxDimension={320}
+            quality={0.5}
+            onChange={(v) => update({ image: v })}
+          />
           <TextField label="Caption" value={c.caption} onChange={(v) => update({ caption: v })} />
           <SelectField
             label="Frame Style"
@@ -293,6 +301,8 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
                   <ImageUploadField
                     label="Photo"
                     value={image.url}
+                    maxDimension={240}
+                    quality={0.5}
                     onChange={(v) =>
                       update({
                         images: c.images.map((i) => (i.id === image.id ? { ...i, url: v } : i)),
@@ -367,7 +377,13 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
           <TextAreaField label="Heading" rows={2} value={c.heading} onChange={(v) => update({ heading: v })} />
           <TextAreaField label="Message" rows={3} value={c.message} onChange={(v) => update({ message: v })} />
           <TextField label="Names" value={c.names} onChange={(v) => update({ names: v })} />
-          <ImageUploadField label="Background Image" value={c.image} onChange={(v) => update({ image: v })} />
+          <ImageUploadField
+            label="Background Image"
+            value={c.image}
+            maxDimension={400}
+            quality={0.45}
+            onChange={(v) => update({ image: v })}
+          />
         </>
       );
     }
@@ -380,7 +396,13 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
           <TextField label="Card Heading" value={c.cardHeading} onChange={(v) => update({ cardHeading: v })} />
           <TextAreaField label="Message" rows={4} value={c.message} onChange={(v) => update({ message: v })} />
           <TextField label="Signature" value={c.signature} onChange={(v) => update({ signature: v })} />
-          <ImageUploadField label="Image (optional)" value={c.image} onChange={(v) => update({ image: v })} />
+          <ImageUploadField
+            label="Image (optional)"
+            value={c.image}
+            maxDimension={120}
+            quality={0.5}
+            onChange={(v) => update({ image: v })}
+          />
         </>
       );
     }
@@ -401,7 +423,13 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
             value={c.hiddenMessage}
             onChange={(v) => update({ hiddenMessage: v })}
           />
-          <ImageUploadField label="Image (optional)" value={c.image} onChange={(v) => update({ image: v })} />
+          <ImageUploadField
+            label="Image (optional)"
+            value={c.image}
+            maxDimension={120}
+            quality={0.5}
+            onChange={(v) => update({ image: v })}
+          />
         </>
       );
     }
@@ -413,7 +441,13 @@ function renderFields(block: InvitationBlock, onChangeContent: ContentChangeHand
         <>
           <TextField label="Heading" value={c.heading} onChange={(v) => update({ heading: v })} />
           <TextAreaField label="Message" rows={3} value={c.message} onChange={(v) => update({ message: v })} />
-          <ImageUploadField label="Image (optional)" value={c.image} onChange={(v) => update({ image: v })} />
+          <ImageUploadField
+            label="Image (optional)"
+            value={c.image}
+            maxDimension={120}
+            quality={0.5}
+            onChange={(v) => update({ image: v })}
+          />
         </>
       );
     }

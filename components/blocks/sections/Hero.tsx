@@ -2,7 +2,7 @@ import type { HeroContent } from "@/types/invitation";
 import { FloralOrnament, Sparkle } from "../decor/Ornaments";
 
 export function Hero({ content }: { content: HeroContent }) {
-  const hasImage = content.backgroundImage.trim().length > 0;
+  const hasImage = (content.backgroundImage ?? "").trim().length > 0;
 
   return (
     <section className="relative flex min-h-[480px] w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:min-h-[560px] sm:px-6 sm:py-24">

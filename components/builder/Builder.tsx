@@ -7,6 +7,7 @@ import type { Invitation } from "@/types/invitation";
 import { invitationReducer } from "@/lib/invitation-reducer";
 import { createBlock } from "@/lib/block-registry";
 import { saveInvitationLocally, buildInvitationLink } from "@/lib/invitation-storage";
+import { compressInvitationImages } from "@/lib/image-utils";
 import { FONT_LIBRARY } from "@/lib/fonts";
 import { BlockList } from "./BlockList";
 import { BlockEditor } from "./BlockEditor";
@@ -23,6 +24,7 @@ export function Builder({ initialInvitation }: { initialInvitation: Invitation }
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [publishLink, setPublishLink] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"build" | "preview">("build");
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     saveInvitationLocally(invitation);
@@ -30,10 +32,28 @@ export function Builder({ initialInvitation }: { initialInvitation: Invitation }
 
   const selectedBlock = invitation.blocks.find((b) => b.id === selectedId) ?? null;
 
-  const handleGenerateLink = () => {
-    const origin = window.location.origin;
-    saveInvitationLocally(invitation);
-    setPublishLink(buildInvitationLink(invitation, origin));
+  const handleGenerateLink = async () => {
+    setIsGenerating(true);
+    try {
+      const origin = window.location.origin;
+      // Compress any existing dataUrls to ensure the link size is small
+      const compressed = await compressInvitationImages(invitation);
+      
+      // Update blocks locally if compressed changed anything
+      for (const block of compressed.blocks) {
+        dispatch({ kind: "UPDATE_BLOCK_CONTENT", id: block.id, content: block.content });
+      }
+
+      saveInvitationLocally(compressed);
+      setPublishLink(buildInvitationLink(compressed, origin));
+    } catch (err) {
+      console.error(err);
+      const origin = window.location.origin;
+      saveInvitationLocally(invitation);
+      setPublishLink(buildInvitationLink(invitation, origin));
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -68,11 +88,12 @@ export function Builder({ initialInvitation }: { initialInvitation: Invitation }
           />
           <button
             type="button"
+            disabled={isGenerating}
             onClick={handleGenerateLink}
-            className="flex items-center gap-2 rounded-full bg-rosewood px-4 py-2 font-ui text-sm font-medium text-white transition-colors hover:bg-rosewood-600"
+            className="flex items-center gap-2 rounded-full bg-rosewood px-4 py-2 font-ui text-sm font-medium text-white transition-colors hover:bg-rosewood-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Link2 className="h-4 w-4" />
-            Generate Invitation Link
+            {isGenerating ? "Generating..." : "Generate Invitation Link"}
           </button>
         </div>
       </header>

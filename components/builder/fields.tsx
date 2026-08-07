@@ -101,10 +101,14 @@ export function ImageUploadField({
   label,
   value,
   onChange,
+  maxDimension = 320,
+  quality = 0.5,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  maxDimension?: number;
+  quality?: number;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const tempUrlRef = useRef<string | null>(null);
@@ -130,7 +134,7 @@ export function ImageUploadField({
     setIsProcessing(true);
 
     try {
-      const { dataUrl } = await processImageFile(file);
+      const { dataUrl } = await processImageFile(file, maxDimension, quality);
       onChange(dataUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't process that image.");
