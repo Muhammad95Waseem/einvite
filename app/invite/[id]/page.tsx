@@ -10,7 +10,7 @@ export default function InvitePage({
   searchParams: { d?: string };
 }) {
   if (searchParams.d) {
-    const invitation = decodeInvitationParam(searchParams.d);
+    const invitation = decodeInvitationParam(searchParams.d, params.id);
     if (invitation) {
       return <InvitationRenderer invitation={invitation} />;
     }

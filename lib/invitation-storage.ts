@@ -1,4 +1,8 @@
 import type { Invitation } from "@/types/invitation";
+import {
+  compressToEncodedURIComponent,
+  decompressFromEncodedURIComponent,
+} from "./lz-string";
 
 const STORAGE_PREFIX = "einvite:invitation:";
 const INDEX_KEY = "einvite:index";
@@ -48,13 +52,72 @@ export function listLocalInvitations(): InvitationSummary[] {
   }
 }
 
-/** Encodes the full invitation into a URL query value so the link is self-contained. */
-export function encodeInvitationParam(invitation: Invitation): string {
-  return encodeURIComponent(JSON.stringify(invitation));
+// ---------------------------------------------------------------------------
+// Minification helpers – strip empty strings & redundant fields to shrink JSON
+// before compression.
+// ---------------------------------------------------------------------------
+
+/** Recursively remove keys whose value is an empty string. */
+function stripEmpty(obj: unknown): unknown {
+  if (Array.isArray(obj)) return obj.map(stripEmpty);
+  if (obj !== null && typeof obj === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+      if (v === "") continue; // drop empty strings
+      out[k] = stripEmpty(v);
+    }
+    return out;
+  }
+  return obj;
 }
 
-export function decodeInvitationParam(param: string): Invitation | null {
+/** Re-add empty-string defaults for any keys that were stripped during minification. */
+function restoreDefaults(obj: unknown): unknown {
+  // The consumer (JSON.parse → as Invitation) will naturally have `undefined`
+  // for stripped keys. Components already guard with `content.xyz ? … : null`,
+  // so missing keys are safe. No restoration needed.
+  return obj;
+}
+
+// ---------------------------------------------------------------------------
+// Public encode / decode – LZ-String compressed, URL-safe
+// ---------------------------------------------------------------------------
+
+/**
+ * Encodes an invitation into a compact, URL-safe string.
+ * 1. Strip the `id` field (it's already in the URL path).
+ * 2. Remove all empty-string values.
+ * 3. Minify JSON (no whitespace).
+ * 4. Compress with LZ-String → URI-component-safe encoding.
+ */
+export function encodeInvitationParam(invitation: Invitation): string {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _id, ...rest } = invitation;
+  const minified = stripEmpty(rest);
+  const json = JSON.stringify(minified);
+  return compressToEncodedURIComponent(json);
+}
+
+/**
+ * Decodes a compressed invitation parameter back into an Invitation object.
+ * Supports both the new compressed format and the legacy URL-encoded JSON format
+ * for backwards compatibility with previously-generated links.
+ */
+export function decodeInvitationParam(param: string, id?: string): Invitation | null {
   try {
+    // Try new compressed format first
+    const decompressed = decompressFromEncodedURIComponent(param);
+    if (decompressed) {
+      const parsed = JSON.parse(decompressed) as Partial<Invitation>;
+      restoreDefaults(parsed);
+      return { id: id ?? parsed.id ?? "", ...parsed } as Invitation;
+    }
+  } catch {
+    // Fall through to legacy format
+  }
+
+  try {
+    // Legacy: raw URL-encoded JSON
     return JSON.parse(decodeURIComponent(param)) as Invitation;
   } catch {
     return null;

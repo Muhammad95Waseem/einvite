@@ -5,7 +5,7 @@ export function Hero({ content }: { content: HeroContent }) {
   const hasImage = content.backgroundImage.trim().length > 0;
 
   return (
-    <section className="relative flex min-h-[560px] w-full flex-col items-center justify-center overflow-hidden px-6 py-24 text-center">
+    <section className="relative flex min-h-[480px] w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:min-h-[560px] sm:px-6 sm:py-24">
       {hasImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -33,7 +33,7 @@ export function Hero({ content }: { content: HeroContent }) {
           </p>
         ) : null}
 
-        <h1 className="mt-6 break-words font-script text-6xl leading-tight text-white drop-shadow-sm sm:text-7xl">
+        <h1 className="mt-6 break-words font-script text-5xl leading-tight text-white drop-shadow-sm sm:text-6xl md:text-7xl">
           {content.title || "Your Names Here"}
         </h1>
 

@@ -155,14 +155,14 @@ export function ScratchCard({ content }: { content: ScratchCardContent }) {
   };
 
   return (
-    <section className="bg-parchment px-6 py-16">
+    <section className="bg-parchment px-4 py-12 sm:px-6 sm:py-16">
       <p className="mb-6 text-center font-ui text-[11px] uppercase tracking-[0.35em] text-rosewood">
         A Secret, Just For You
       </p>
 
       <div
         ref={containerRef}
-        className="relative mx-auto aspect-[4/3] w-full max-w-[300px] overflow-hidden rounded-md border border-gilt-300/40 shadow-card"
+        className="relative mx-auto aspect-[4/3] w-full max-w-[280px] overflow-hidden rounded-md border border-gilt-300/40 shadow-card sm:max-w-[300px]"
       >
         <motion.div
           className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-parchment px-6 text-center"

@@ -64,7 +64,7 @@ export function Countdown({ content }: { content: CountdownContent }) {
   const display = timeLeft ?? { days: 0, hours: 0, minutes: 0, seconds: 0 };
 
   return (
-    <section className="bg-parchment-deep px-6 py-20 text-center">
+    <section className="bg-parchment-deep px-4 py-12 text-center sm:px-6 sm:py-20">
       {content.heading ? (
         <p className="font-ui text-[11px] uppercase tracking-[0.35em] text-rosewood">
           {content.heading}

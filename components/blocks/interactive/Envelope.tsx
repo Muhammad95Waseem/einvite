@@ -38,17 +38,17 @@ export function Envelope({ content }: { content: EnvelopeContent }) {
     }
   };
 
-  const flapRotate = prefersReducedMotion ? (open ? -25 : 0) : open ? -172 : 0;
+  const flapRotate = prefersReducedMotion ? (open ? -25 : 0) : open ? -180 : 0;
   const flapDuration = prefersReducedMotion ? 0.2 : 0.55;
-  const cardY = open ? "-8%" : "60%";
+  const cardY = open ? "-55%" : "20%";
   const cardDuration = prefersReducedMotion ? 0.2 : 0.6;
   const cardDelay = prefersReducedMotion ? 0.08 : 0.36;
 
   return (
-    <section className="relative overflow-hidden bg-parchment-deep px-6 py-16">
+    <section className="relative overflow-hidden bg-parchment-deep px-4 py-12 sm:px-6 sm:py-16">
       <BackgroundFlourish />
 
-      <div className="relative mx-auto flex w-full max-w-[300px] flex-col items-center">
+      <div className="relative mx-auto flex w-full max-w-[280px] flex-col items-center sm:max-w-[300px]">
         <p className="mb-6 text-center font-ui text-[11px] uppercase tracking-[0.35em] text-rosewood">
           A Little Something For You
         </p>
@@ -62,28 +62,15 @@ export function Envelope({ content }: { content: EnvelopeContent }) {
         >
           <motion.div
             ref={containerRef}
-            className="relative h-[248px] w-full"
-            style={{ perspective: 1100 }}
+            className="relative w-full"
+            style={{ perspective: 1100, aspectRatio: "300 / 220" }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 500, damping: 22 }}
           >
-            {/* ---- static envelope illustration (back + folds + pocket) ---- */}
-            <EnvelopeBody />
-
-            {/* ---- warm light emerging from inside as the flap lifts ---- */}
+            {/* ---- the card (slides out from inside the envelope) ---- */}
             <motion.div
-              className="pointer-events-none absolute inset-x-0 top-3 z-10 h-32"
-              style={{
-                background:
-                  "radial-gradient(ellipse 70% 60% at 50% 20%, rgba(255,238,205,0.85), rgba(255,238,205,0) 72%)",
-              }}
-              animate={{ opacity: open ? [0, 0.9, 0.6] : 0 }}
-              transition={{ duration: 0.9, times: [0, 0.45, 1], ease: EASE_OUT }}
-            />
-
-            {/* ---- the card ---- */}
-            <motion.div
-              className="absolute inset-x-3 bottom-0 z-20 origin-bottom rounded-sm border border-gilt-300/50 bg-parchment px-5 py-6 text-center shadow-card"
+              className="absolute inset-x-[8%] top-[10%] z-20 origin-bottom rounded-sm border border-gilt-300/50 bg-parchment px-4 py-5 text-center shadow-card sm:px-5 sm:py-6"
+              style={{ height: "75%" }}
               initial={false}
               animate={{
                 y: cardY,
@@ -99,48 +86,67 @@ export function Envelope({ content }: { content: EnvelopeContent }) {
               <CardFace content={content} />
             </motion.div>
 
-            {/* ---- front pocket face masks the lower part of the card ---- */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[168px]"
+            {/* ---- static envelope back ---- */}
+            <EnvelopeBack />
+
+            {/* ---- warm light emerging from inside as the flap lifts ---- */}
+            <motion.div
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1/2"
               style={{
-                background: "linear-gradient(180deg, #7A2E2E 0%, #5E2222 100%)",
-                clipPath: "polygon(0% 100%, 100% 100%, 100% 34%, 50% 6%, 0% 34%)",
+                background:
+                  "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,238,205,0.85), rgba(255,238,205,0) 72%)",
               }}
+              animate={{ opacity: open ? [0, 0.9, 0.6] : 0 }}
+              transition={{ duration: 0.9, times: [0, 0.45, 1], ease: EASE_OUT }}
+            />
+
+            {/* ---- front pocket face — the lower trapezoidal front of the envelope ---- */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-30"
+              style={{ height: "72%" }}
             >
-              <div
-                className="absolute inset-0 opacity-40"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 30%)",
-                }}
-              />
+              <svg viewBox="0 0 300 158" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="envelopeFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#8A3333" />
+                    <stop offset="100%" stopColor="#5E2222" />
+                  </linearGradient>
+                </defs>
+                {/* Main front face */}
+                <path d="M0,0 L150,56 L300,0 L300,158 L0,158 Z" fill="url(#envelopeFront)" />
+                {/* Subtle highlight at the top fold edge */}
+                <path d="M0,0 L150,56 L300,0" fill="none" stroke="#F1E4C9" strokeWidth="0.8" opacity="0.2" />
+                {/* Bottom edge rounded corners illusion */}
+                <rect x="0" y="148" width="300" height="10" rx="5" fill="#5E2222" />
+              </svg>
             </div>
 
-            {/* ---- flap (the animated 3D layer) ---- */}
+            {/* ---- flap (the animated 3D triangular flap at the top) ---- */}
             <motion.div
-              className="absolute inset-x-0 top-0 z-40 h-[132px] origin-top"
+              className="absolute inset-x-0 top-0 z-40 origin-top"
               style={{
-                clipPath: "polygon(0% 0%, 100% 0%, 50% 88%)",
+                height: "52%",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
               }}
               animate={{ rotateX: flapRotate }}
               transition={{ duration: flapDuration, ease: EASE_OUT }}
             >
-              <svg viewBox="0 0 300 132" className="h-full w-full" preserveAspectRatio="none">
+              <svg viewBox="0 0 300 115" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="flapGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#A34B48" />
                     <stop offset="100%" stopColor="#7A2E2E" />
                   </linearGradient>
                 </defs>
-                <polygon points="0,0 300,0 150,116" fill="url(#flapGradient)" />
+                <polygon points="0,0 300,0 150,105" fill="url(#flapGradient)" />
+                {/* Fold line detail */}
                 <path
-                  d="M6 4 L150 108 L294 4"
+                  d="M6 4 L150 98 L294 4"
                   fill="none"
                   stroke="#F1E4C9"
-                  strokeWidth="1"
-                  opacity="0.25"
+                  strokeWidth="0.8"
+                  opacity="0.2"
                 />
               </svg>
             </motion.div>
@@ -171,16 +177,16 @@ function CardFace({ content }: { content: EnvelopeContent }) {
         <img
           src={content.image}
           alt=""
-          className="mt-3 h-16 w-16 rounded-full border border-gilt-300/60 object-cover shadow-card"
+          className="mt-3 h-14 w-14 rounded-full border border-gilt-300/60 object-cover shadow-card sm:h-16 sm:w-16"
         />
       ) : null}
-      <p className="mt-3 font-display text-lg italic text-rosewood">{content.cardHeading}</p>
+      <p className="mt-3 font-display text-base italic text-rosewood sm:text-lg">{content.cardHeading}</p>
       <Divider width={110} className="my-3 text-gilt" />
-      <p className="whitespace-pre-line font-body text-[13px] leading-relaxed text-ink-soft">
+      <p className="whitespace-pre-line font-body text-[12px] leading-relaxed text-ink-soft sm:text-[13px]">
         {content.message}
       </p>
       {content.signature ? (
-        <p className="mt-4 whitespace-pre-line font-script text-2xl leading-tight text-rosewood">
+        <p className="mt-4 whitespace-pre-line font-script text-xl leading-tight text-rosewood sm:text-2xl">
           {content.signature}
         </p>
       ) : null}
@@ -188,19 +194,20 @@ function CardFace({ content }: { content: EnvelopeContent }) {
   );
 }
 
-function EnvelopeBody() {
+function EnvelopeBack() {
   return (
-    <svg viewBox="0 0 300 248" className="absolute inset-0 h-full w-full" aria-hidden="true">
+    <svg viewBox="0 0 300 220" className="absolute inset-0 h-full w-full" aria-hidden="true">
       <defs>
         <linearGradient id="envelopeBack" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#5E2222" />
           <stop offset="100%" stopColor="#3A1414" />
         </linearGradient>
       </defs>
-      <rect x="8" y="18" width="284" height="222" rx="6" fill="url(#envelopeBack)" />
-      {/* fold crease linework */}
-      <path d="M12 26 L150 132 L12 234" stroke="#F1E4C9" strokeWidth="0.75" opacity="0.15" fill="none" />
-      <path d="M288 26 L150 132 L288 234" stroke="#F1E4C9" strokeWidth="0.75" opacity="0.15" fill="none" />
+      {/* Main body rectangle */}
+      <rect x="0" y="0" width="300" height="220" rx="6" fill="url(#envelopeBack)" />
+      {/* Inner fold lines converging to center */}
+      <path d="M4 4 L150 110 L4 216" stroke="#F1E4C9" strokeWidth="0.75" opacity="0.12" fill="none" />
+      <path d="M296 4 L150 110 L296 216" stroke="#F1E4C9" strokeWidth="0.75" opacity="0.12" fill="none" />
     </svg>
   );
 }
@@ -209,8 +216,8 @@ function WaxSeal({ open }: { open: boolean }) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   return (
     <div
-      className="absolute left-1/2 top-[100px] z-50 -translate-x-1/2"
-      style={{ width: 44, height: 44 }}
+      className="absolute left-1/2 z-50 -translate-x-1/2"
+      style={{ top: "44%", width: 44, height: 44 }}
     >
       <motion.div
         className="absolute inset-0"

@@ -56,8 +56,37 @@ export function GiftReveal({ content }: { content: GiftRevealContent }) {
   };
 
   return (
-    <section className="bg-parchment-deep px-6 py-16">
-      <div className="relative mx-auto flex w-full max-w-[300px] flex-col items-center">
+    <section className="bg-parchment-deep px-4 py-12 sm:px-6 sm:py-16">
+      <div className="relative mx-auto flex w-full max-w-[280px] flex-col items-center sm:max-w-[300px]">
+        {/* ---- Gift card: appears ABOVE the box ---- */}
+        <AnimatePresence>
+          {open ? (
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ delay: 0.05, ...SPRING_SETTLE }}
+              className="mb-4 w-full rounded-sm border border-gilt-300/50 bg-parchment px-5 py-6 text-center shadow-card sm:mb-6 sm:px-6 sm:py-7"
+            >
+              <Sparkle size={14} className="mx-auto" />
+              {content.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={content.image}
+                  alt=""
+                  className="mx-auto mb-1 mt-3 h-14 w-14 rounded-full border border-gilt-300/60 object-cover shadow-card sm:h-16 sm:w-16"
+                />
+              ) : null}
+              <p className="mt-2 font-display text-base italic text-rosewood sm:text-lg">{content.heading}</p>
+              <Divider width={110} className="mx-auto my-3" />
+              <p className="whitespace-pre-line font-body text-[12px] leading-relaxed text-ink-soft sm:text-[13px]">
+                {content.message}
+              </p>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        {/* ---- Gift box ---- */}
         <button
           type="button"
           onClick={toggle}
@@ -67,7 +96,7 @@ export function GiftReveal({ content }: { content: GiftRevealContent }) {
         >
           <motion.div
             ref={boxRef}
-            className="relative h-[168px] w-[190px]"
+            className="relative h-[148px] w-[170px] sm:h-[168px] sm:w-[190px]"
             style={{ perspective: 900 }}
             animate={
               shaking
@@ -99,33 +128,6 @@ export function GiftReveal({ content }: { content: GiftRevealContent }) {
             </p>
           ) : null}
         </button>
-
-        <AnimatePresence>
-          {open ? (
-            <motion.div
-              initial={{ opacity: 0, y: 22, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14 }}
-              transition={{ delay: 0.05, ...SPRING_SETTLE }}
-              className="mt-6 w-full rounded-sm border border-gilt-300/50 bg-parchment px-6 py-7 text-center shadow-card"
-            >
-              <Sparkle size={14} className="mx-auto" />
-              {content.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={content.image}
-                  alt=""
-                  className="mx-auto mb-1 mt-3 h-16 w-16 rounded-full border border-gilt-300/60 object-cover shadow-card"
-                />
-              ) : null}
-              <p className="mt-2 font-display text-lg italic text-rosewood">{content.heading}</p>
-              <Divider width={110} className="mx-auto my-3" />
-              <p className="whitespace-pre-line font-body text-[13px] leading-relaxed text-ink-soft">
-                {content.message}
-              </p>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
       </div>
     </section>
   );

@@ -64,7 +64,7 @@ export function InvitationRenderer({
   const blocks = [...invitation.blocks].sort((a, b) => a.order - b.order);
 
   return (
-    <ThemeScope theme={invitation.theme} className={`font-body ${className ?? ""}`}>
+    <ThemeScope theme={invitation.theme} className={`w-full overflow-x-hidden font-body ${className ?? ""}`}>
       {blocks.length === 0 ? (
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-2 bg-parchment px-8 text-center">
           <p className="font-display text-xl italic text-chrome-500">Your invitation is empty</p>
